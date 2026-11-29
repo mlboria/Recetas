@@ -276,7 +276,7 @@ async function viewList() {
     <a class="fab" href="#/nueva" aria-label="Añadir receta"><span>＋</span> Nueva receta</a>
 
     <dialog id="menuDlg"><div class="dlg">
-      <h2>Menú</h2>
+      <h2>Menú de la app</h2>
       <a class="btn" href="#/papelera" id="trashLink">🗑 Papelera${trashCount ? ` (${trashCount})` : ''}</a>
       <button class="btn" id="helpBtn">❓ Cómo funciona</button>
       <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
