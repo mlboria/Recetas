@@ -73,10 +73,12 @@ No hay que arrastrar archivos ni subir nada a mano: al subir a GitHub, Netlify p
 ### Pasos
 1. **Abre Claude Code** en la carpeta `Escritorio\Aplicaciones\recetas`.
 2. **Escribe lo que quieres**, con palabras normales. Cuanto más concreto, mejor. Ejemplos:
-   - *«Haz que los postres tengan un color distinto en la lista.»*
-   - *«Añade un campo "precio aproximado" a cada receta.»*
-   - *«Quiero que la letra sea más grande.»*
-   - *«Cambia el nombre de la app a "Cocina de la abuela".»*
+
+    - *«Haz que los postres tengan un color distinto en la lista.»*
+    - *«Añade un campo "precio aproximado" a cada receta.»*
+    - *«Quiero que la letra sea más grande.»*
+    - *«Cambia el nombre de la app a "Cocina de la abuela".»*
+
 3. **Pide que lo pruebe** y te explique qué ha cambiado.
 4. Cuando te guste, escribe: **«Súbelo a GitHub.»**
 5. **Espera 1 o 2 minutos** y comprueba que se ha publicado (siguiente apartado).
@@ -106,6 +108,7 @@ No hay que arrastrar archivos ni subir nada a mano: al subir a GitHub, Netlify p
 | **Subí el cambio pero el móvil no lo muestra** | Espera 2 minutos, comprueba que sale **Live** en Netlify, cierra la app del todo y ábrela. Repítelo una vez más. |
 | **No sale «Instalar aplicación» en el móvil** | Comprueba que usas **Chrome**, que estás en la página de la app y que en Netlify (Manage → *Who can see it*) está en **Public**. Cierra Chrome y vuelve a probar. |
 | **La app abre pero está vacía** | Es normal en un móvil nuevo. Usa **⋮ → Restaurar copia** con tu archivo de copia. |
+| **«No se pudo leer la foto»** | Muchos móviles guardan las fotos en formato **HEIC**, que Chrome no abre. La app las convierte sola (tarda unos segundos la primera vez y necesita internet esa primera vez). Si aun así falla, cambia la cámara a formato **JPG / «Más compatible»**, o prueba con otra foto. |
 | **Se han perdido recetas** | Mira **⋮ → Papelera**. Si no están, restaura la última copia de seguridad. |
 | **Algo raro en la app tras un cambio** | Dile a Claude: *«Deshaz el último cambio»*. Todo el historial está guardado en GitHub. |
 | **No funciona nada y no sé qué hacer** | Plan B manual (siguiente sección). |
@@ -146,6 +149,7 @@ El código no se pierde: está en GitHub. En un ordenador nuevo:
 | `manifest.webmanifest` | Datos para poder instalarla (nombre, icono, colores) |
 | `sw.js` | Permite que funcione sin internet y se actualice |
 | `icons/` | El icono de la app |
+| `vendor/` | Un programa auxiliar que convierte las fotos HEIC del móvil |
 | `LEEME.md` | Esta guía |
 
 No hace falta tocar estos archivos a mano: se cambian pidiéndoselo a Claude.

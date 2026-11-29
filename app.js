@@ -142,22 +142,63 @@ async function purgeTrash() {
 }
 
 /* ---------- Fotos: reducir tamaño para no llenar el móvil ---------- */
-function resizeImage(file, max = 1280, quality = 0.8) {
-  return new Promise((res, rej) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      res(c.toDataURL('image/jpeg', quality));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('No se pudo leer la imagen')); };
-    img.src = url;
+const loadImg = src => new Promise((res, rej) => {
+  const img = new Image();
+  img.onload = () => res(img);
+  img.onerror = () => rej(new Error('decode'));
+  img.src = src;
+});
+// Intenta abrir la foto de varias maneras (los móviles guardan fotos enormes o en formatos distintos)
+let heicLib = null;
+function loadHeic() { // conversor de fotos HEIC (se descarga solo cuando hace falta)
+  if (!heicLib) heicLib = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'vendor/heic2any.min.js';
+    s.onload = () => (window.heic2any ? res(window.heic2any) : rej(new Error('heic')));
+    s.onerror = () => { heicLib = null; rej(new Error('heic')); };
+    document.head.appendChild(s);
   });
+  return heicLib;
 }
+async function decodeImage(file) {
+  try { return await decodeNative(file); }
+  catch {
+    toast('Convirtiendo la foto del móvil…');
+    const conv = await loadHeic();
+    let out = await Promise.race([
+      conv({ blob: file, toType: 'image/jpeg', quality: 0.85 }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 45000)),
+    ]);
+    if (Array.isArray(out)) out = out[0];
+    return await decodeNative(out);
+  }
+}
+async function decodeNative(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file); } catch { /* sigue con el siguiente intento */ }
+    try { return await createImageBitmap(file, { resizeWidth: 2000, resizeQuality: 'medium' }); } catch { /* idem */ }
+  }
+  const url = URL.createObjectURL(file);
+  try { return await loadImg(url); }
+  catch {
+    const data = await new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result); fr.onerror = () => rej(new Error('read'));
+      fr.readAsDataURL(file);
+    });
+    return await loadImg(data);
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 15000); }
+}
+async function resizeImage(file, max = 1280, quality = 0.8) {
+  const src = await decodeImage(file);
+  const k = Math.min(1, max / Math.max(src.width, src.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  if (src.close) src.close();
+  return c.toDataURL('image/jpeg', quality);
+}
+const photoError = f => `No se pudo leer la foto (${(f && f.type) || 'formato desconocido'}). Prueba con otra o en formato JPG.`;
 
 /* ---------- Copias de seguridad ---------- */
 async function exportBackup() {
@@ -710,7 +751,7 @@ async function viewForm(id) {
     if (t.dataset.ingphoto !== undefined) {
       const f = t.files[0]; if (!f) return;
       try { r.ingredients[+t.dataset.ingphoto].photo = await resizeImage(f, 800); dirty = true; render(); }
-      catch { toast('No se pudo leer la foto'); }
+      catch { toast(photoError(f)); }
       return;
     }
     if (!t.dataset.photos) return;
@@ -719,7 +760,7 @@ async function viewForm(id) {
     toast('Procesando fotos…');
     let added = 0;
     for (const f of files) {
-      try { r[key].push(await resizeImage(f)); added++; } catch { toast('No se pudo leer una de las fotos'); }
+      try { r[key].push(await resizeImage(f)); added++; } catch { toast(photoError(f)); }
     }
     if (added) { dirty = true; render(); toast(`${added} foto${added > 1 ? 's' : ''} añadida${added > 1 ? 's' : ''}`); }
   };
