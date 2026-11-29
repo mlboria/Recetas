@@ -90,6 +90,7 @@ button { cursor: pointer; }
   display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   background: var(--brand-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
 }
+.scaler[hidden] { display: none; }
 .stepper { display: flex; align-items: center; gap: 4px; }
 .stepper button {
   width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--brand);
@@ -133,7 +134,8 @@ label.field > span { display: block; margin-bottom: 4px; color: var(--muted); }
 .input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: transparent; }
 textarea.input { min-height: 84px; resize: vertical; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.ing-row { display: grid; grid-template-columns: 72px 92px 1fr 40px; gap: 6px; margin-bottom: 8px; align-items: center; }
+.ing-row { display: grid; grid-template-columns: 76px 116px 1fr 40px; gap: 6px; margin-bottom: 8px; align-items: center; }
+.ing-row .input { padding-left: 10px; padding-right: 8px; min-width: 0; }
 .step-row { display: grid; grid-template-columns: 28px 1fr 40px; gap: 8px; margin-bottom: 10px; align-items: start; }
 .step-row .n { background: var(--brand); color: #fff; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; margin-top: 8px; }
 .x-btn { width: 40px; height: 40px; border: 0; background: transparent; color: var(--danger); font-size: 1.2rem; border-radius: 50%; }
@@ -170,9 +172,66 @@ dialog p { margin: 0; color: var(--muted); font-size: .92rem; }
 #lightbox button { position: absolute; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 1.3rem; }
 
 @media (max-width: 380px) {
-  .ing-row { grid-template-columns: 60px 76px 1fr 36px; }
+  .ing-row { grid-template-columns: 58px 92px 1fr 36px; }
 }
 @media print {
   .topbar, .fab, .savebar, .actions, .scaler button, .reset { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ===== Ampliaciones: filtros, favoritas, modo cocina, etc. ===== */
+.tools { display: grid; gap: 8px; margin-bottom: 6px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 7px 14px; font-size: .92rem; white-space: nowrap;
+}
+.chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sort { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); }
+.sort select { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 10px; }
+.star { color: #e0a100; }
+.pill { background: var(--brand-soft); color: var(--brand-dark); border-radius: 999px; padding: 1px 10px; font-size: .82rem; font-weight: 600; }
+.tag { color: var(--brand); text-decoration: none; background: var(--brand-soft); border-radius: 999px; padding: 2px 10px; font-size: .85rem; }
+.author { margin: 4px 0 8px; font-style: italic; color: var(--muted); }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.banner {
+  display: flex; flex-direction: column; gap: 10px; background: #fff4d6; color: #5a4300;
+  border: 1px solid #f0d58a; border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; font-size: .93rem;
+}
+@media (prefers-color-scheme: dark) { .banner { background: #3b2f10; color: #f3e2b0; border-color: #5c4a1a; } }
+.banner .btn.small { min-height: 36px; }
+
+/* Ingredientes: marcar como hechos + foto */
+.ing-list li { align-items: center; cursor: pointer; }
+.chk { flex: none; width: 22px; height: 22px; border: 2px solid var(--brand); border-radius: 50%; display: grid; place-items: center; }
+li.done .chk { background: var(--brand); }
+li.done .chk::after { content: "✓"; color: #fff; font-size: .8rem; line-height: 1; }
+.ing-list li .t { flex: 1; }
+.ing-list li.done .q, .ing-list li.done .t, .steps li.done p { text-decoration: line-through; opacity: .5; }
+.steps li { cursor: pointer; }
+.steps li.done::before { opacity: .5; }
+.ing-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; flex: none; cursor: zoom-in; }
+
+/* Modo cocina */
+.cook { font-size: 1.22rem; }
+.cook .ing-list li, .cook .steps li { padding-top: 12px; padding-bottom: 12px; }
+.cook .hero, .cook .gallery, .cook #calcToggle { display: none; }
+.cook .detail-title { font-size: 2rem; }
+
+/* Formulario ampliado */
+.ing-card { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+.ing-card .ing-row { margin-bottom: 4px; }
+.mini { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.chip-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 12px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); border-radius: 999px; font-size: .88rem; color: var(--text);
+}
+.chip-btn.del { color: var(--danger); }
+.ph.inline { position: relative; display: inline-block; }
+.ph.inline img { width: 40px; height: 40px; object-fit: cover; border-radius: 8px; display: block; }
+.ph.inline button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(0,0,0,.7); color: #fff; font-size: .65rem; padding: 0; }
+.step-row { grid-template-columns: 28px 1fr; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
+.check input { width: 22px; height: 22px; accent-color: var(--brand); }
+select.input { appearance: auto; }
